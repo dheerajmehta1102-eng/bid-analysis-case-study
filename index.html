@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI bid analysis system - case study</title>
+<meta name="description" content="Case study: an AI system that reads a public-sector RFP package and produces a bid manager's analysis workbook, clarification questions and a compliant proposal skeleton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f3ece8);--soft:light-dark(#555,#b9ada7);--red:#ff4a1c;--line:light-dark(#e4e4e4,#3a2a24);--card:light-dark(#f6f6f6,#1d1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px);max-width:15ch}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:18px;max-width:22ch}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.soft{color:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lede{font-size:clamp(17px,1.6vw,19px);margin-top:18px}
+.note{font-size:13.5px;color:var(--soft);margin-top:14px}
+svg{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--red)}
+.stat{background:var(--bg);padding:22px 18px}
+.big{font-size:clamp(38px,5vw,60px);color:var(--red)}
+.stat p{font-size:14.5px;margin:6px 0 0}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;counter-reset:s}
+.step{border-top:4px solid var(--ink);padding-top:12px}
+.step b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:22px;line-height:1.1;margin-bottom:6px}
+.step p{font-size:14.5px}
+.red{background:var(--red);color:#fff}
+.red .soft{color:#ffe1d8}
+.red .step{border-color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tab{background:var(--card);padding:16px}
+.tab p{font-size:14.5px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.case{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin-bottom:22px}
+.case p{font-size:15.5px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{height:22px;background:var(--card)}
+.fill{height:100%;background:var(--ink)}
+.fill.hot{background:var(--red)}
+ul{margin:0;padding-left:20px}
+li{margin:0 0 8px}
+.stack-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.stack-list div{border-bottom:1px solid var(--line);padding:8px 0}
+.stack-list b{display:block}
+.stack-list span{font-size:14.5px;color:var(--soft)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps,.tabs,.stack-list{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>An RFP package in. A senior bid manager's analysis out, in under 7 minutes.</h1>
+    <p class="lede">I designed and built an AI system that reads every document in a public-sector bid (the RFP, addenda, Q&amp;A, pricing sheets and forms, including scanned pages) and produces what an experienced bid manager prepares before writing starts: a 12-tab analysis workbook, clarification questions for the agency, a bid strategy and a compliant proposal skeleton.</p>
+    <p class="note">In use by a bid team for staffing and IT services bids. Examples on this page are anonymised; no client or company data is shown.</p>
+  </div>
+  <svg id="pipe" viewBox="0 0 560 420" role="img" aria-label="Diagram: a stack of bid documents flows through the AI analysis engine and code checks, producing a workbook, questions and a proposal skeleton">
+    <g fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M150 210 H228" /><path d="M332 210 C370 210 370 100 410 100" /><path d="M332 210 H410" /><path d="M332 210 C370 210 370 320 410 320" />
+    </g>
+    <g>
+      <rect x="22" y="128" width="112" height="146" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+      <rect x="32" y="138" width="112" height="146" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+      <rect x="42" y="148" width="112" height="146" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+      <g stroke="currentColor" stroke-width="3" opacity=".55"><path d="M56 172h74M56 186h84M56 200h60M56 214h80M56 228h70M56 242h84M56 256h52"/></g>
+      <text x="98" y="322" text-anchor="middle" font-size="15" fill="currentColor" font-weight="600">RFP, addenda, Q&amp;A,</text>
+      <text x="98" y="340" text-anchor="middle" font-size="15" fill="currentColor" font-weight="600">pricing, forms, scans</text>
+    </g>
+    <g>
+      <circle cx="280" cy="210" r="62" fill="var(--red)"/>
+      <circle cx="280" cy="210" r="62" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text x="280" y="204" text-anchor="middle" font-size="17" fill="#fff" font-weight="700">AI engine</text>
+      <text x="280" y="225" text-anchor="middle" font-size="14" fill="#fff">+ code checks</text>
+      <text x="280" y="300" text-anchor="middle" font-size="14" fill="currentColor">~21 model calls, parallel</text>
+    </g>
+    <g>
+      <rect x="410" y="62" width="132" height="76" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+      <g stroke="var(--red)" stroke-width="2"><path d="M410 82h132M410 100h132M410 118h132M452 62v76M498 62v76"/></g>
+      <text x="476" y="160" text-anchor="middle" font-size="15" fill="currentColor" font-weight="600">12-tab workbook</text>
+      <rect x="410" y="176" width="132" height="68" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+      <text x="426" y="204" font-size="20" fill="var(--red)" font-weight="700">Q1. ?</text>
+      <g stroke="currentColor" stroke-width="3" opacity=".55"><path d="M426 222h96"/></g>
+      <text x="476" y="264" text-anchor="middle" font-size="15" fill="currentColor" font-weight="600">Questions for agency</text>
+      <rect x="410" y="282" width="132" height="76" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+      <g stroke="currentColor" stroke-width="3"><path d="M424 300h70"/></g><g stroke="currentColor" stroke-width="3" opacity=".45"><path d="M436 314h84M436 326h70"/></g>
+      <g stroke="currentColor" stroke-width="3"><path d="M424 342h60"/></g>
+      <text x="476" y="380" text-anchor="middle" font-size="15" fill="currentColor" font-weight="600">Proposal skeleton</text>
+    </g>
+  </svg>
+</div></section>
+
+<section class="stats">
+  <div class="stat"><div class="big">5–7 min</div><p>for the full process on one bid, from documents to workbook, strategy and skeleton</p></div>
+  <div class="stat"><div class="big">85%</div><p>agreement with experienced analysts across 157 fields on 12 past bids; many disagreements were errors in the team's own sheets</p></div>
+  <div class="stat"><div class="big">100</div><p>bid facts extracted per RFP, each with a verbatim quote that code checks against the cited page</p></div>
+  <div class="stat"><div class="big">227</div><p>automated tests, each fix backed by the real case that failed</p></div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>The problem: bids are lost on details buried in hundreds of pages</h2>
+  <div class="two">
+    <div>
+      <p>A public-sector bid package is often hundreds of pages across a dozen files. The rules that disqualify a proposal are scattered: a format requirement in the RFP, a deadline moved by Addendum 2, a requirement withdrawn in a Q&amp;A answer that only says "see response to #10".</p>
+      <p>Analysts built the Detail Sheet, checklist and outline for each bid by hand, and details like these were easy to miss.</p>
+    </div>
+    <div>
+      <p><b>Goal:</b> work like a bid manager with 20 years of experience. Every fact traceable to a page, the team's conventions applied, and the checks that must never fail done by code rather than left to the model.</p>
+      <p><b>Measure:</b> what the proposal controls (compliance, completeness, analyst edits), not win/loss, which swings on price and local presence.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band red"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><b>Read everything</b><p>PDF, Word, Excel, old .doc, zip/rar/7z, subfolders. Scanned pages go through OCR.</p></div>
+    <div class="step"><b>Classify</b><p>RFP, addendum, Q&amp;A, pricing, form, sample contract, unrelated file, by content, not file name.</p></div>
+    <div class="step"><b>Rank</b><p>Addenda beat Q&amp;A beat the RFP. Samples and older solicitations are set aside.</p></div>
+    <div class="step"><b>Link</b><p>"See response to #10" gets #10's answer attached. Withdrawn requirements are collected.</p></div>
+    <div class="step"><b>Analyse</b><p>About 21 model calls in parallel waves: a fast model extracts, a stronger model judges.</p></div>
+    <div class="step"><b>Verify</b><p>Code checks every quote, every RFP-required section and every required row before output.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What it produces</h2>
+  <div class="tabs" id="tabs"></div>
+  <p class="note">Plus three Word documents: clarification questions in the team's house format, an internal bid strategy (win themes, ghosting, storyboards, pink-team gaps) and a proposal skeleton with every RFP-required heading in RFP order and wording.</p>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap two">
+  <div>
+    <h2>Real catches</h2>
+    <div class="case"><h3>A withdrawn requirement</h3><p>A Q&amp;A answer said only "refer to Question 10". Question 10 told bidders to disregard sample work products. The tool now follows pointer chains across addenda (452 links found in 20 past bids) and never lists a withdrawn requirement as needed.</p></div>
+    <div class="case"><h3>Incumbents hidden in an old tabulation</h3><p>The agency's answer pointed to an appendix holding a prior bid tabulation: names and rates only, no keywords. History documents are now always read in full, so the tool returned all 16 prior bidders and past rate ranges for 29 roles.</p></div>
+    <div class="case"><h3>Structure that evaluators check</h3><p>Three rounds of independent reviews (a senior analyst, a proposal manager and an evaluator) on 30-bid samples. Code now enforces every numbering style, from roman numerals to checkbox lists. Bids where the outline was workable for the proposal manager rose from 1 of 14 to 8 of 14.</p></div>
+  </div>
+  <div>
+    <h2>Accuracy over time</h2>
+    <p class="soft">Agreement with the team's own Detail Sheets on past bids</p>
+    <div id="bars"></div>
+    <p class="note">Early run on a free model; later runs on Claude after encoding the team's field rules.</p>
+    <h2 style="margin-top:34px">It learns from the team</h2>
+    <ul>
+      <li>Analysts' corrections are imported from the reviewed workbook and fed into future prompts automatically.</li>
+      <li>Edits to the clarification questions teach the house style.</li>
+      <li>The same data trains an open-source model: an 8B model fine-tuned with QLoRA reached 70% against the main model's 81% on held-out bids, a first step toward running locally.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Built to be safe with bid data</h2>
+    <ul>
+      <li>Remote portal behind a zero-trust tunnel with email sign-in; the app verifies the access token itself.</li>
+      <li>Role-based access: writers see only their own work.</li>
+      <li>Uploads checked by file-type allow-list, size limit, safe paths and antivirus. Spreadsheet formulas and macros are never run.</li>
+      <li>The document library is read-only, secrets stay out of version control, and billing guards prevent surprise costs.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Technology</h2>
+    <div class="stack-list" id="stack"></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Architecture, pipeline design, prompts, verification rules, portal and learning loop designed and built by me, working with an AI coding assistant. Code and client material are private; a live walkthrough is available on request.</p>
+</div></footer>
+
+<script>
+{
+const tabs=[
+["Summary","The team's Detail Sheet in their order, plus evaluation criteria in RFP wording"],
+["Detail Sheet","100 facts with answer, verbatim quote, source page and status"],
+["Evaluation criteria","Criteria, points, pass/fail and the evidence to provide"],
+["SOW and pricing","Scope, tasks, SLAs, positions table, pricing structure, past rates"],
+["Proposal checklist","Every submittal, grouped: forms, certificates, insurance, pricing"],
+["Proposal architecture","RFP-ordered headings with a code check: N of N required items"],
+["Compliance matrix","Format, minimum qualifications, registrations, preferences"],
+["Risks and traps","42 known bid traps detected, with severity and quotes"],
+["Go/No-Go","Weighted factors the team scores; never an automatic GO"],
+["Source log","Every file: type, precedence, read status, why skipped"],
+["Questions for agency","Only real ambiguities, each tied to verified RFP text"],
+["Needs from management","Pricing, hardcopy instructions, notarized forms, resumes, with page"]];
+document.getElementById('tabs').innerHTML=tabs.map(t=>`<div class="tab"><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('');
+const bars=[["Free model",56],["Claude, first run",75],["+ judgement rules",81],["+ team field rules",85]];
+document.getElementById('bars').innerHTML=bars.map((b,i)=>`<div class="bar"><span>${b[0]}</span><div class="track"><div class="fill${i==bars.length-1?' hot':''}" style="width:${b[1]}%"></div></div><b>${b[1]}%</b></div>`).join('');
+const stack=[["Python 3.12, Pydantic","Typed pipeline and records"],["Claude (Opus and Sonnet)","Extraction and judgement, run in parallel waves"],["OCR, PDF, Word, Excel readers","Any bid file, including scans"],["Streamlit portal","Local and remote, background jobs"],["Cloudflare Tunnel and Access","Zero-trust remote access"],["QLoRA, Ollama, rented GPUs","Fine-tuned local model"],["openpyxl, python-docx","Workbook and Word output"],["pytest, Git","227 tests, every fix regression-tested"]];
+document.getElementById('stack').innerHTML=stack.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
